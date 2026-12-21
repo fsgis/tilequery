@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "tilequery: staged conservative range queries over streaming 3D Tiles"
+message: "If you use this software, please cite the SoftwareX article."
+type: software
+license: BSD-3-Clause
+version: 0.1.0
+date-released: "2026-12-19"
+keywords:
+  - 3D Tiles
+  - Cesium
+  - spatial query
+  - spatial index
+  - WebGIS
