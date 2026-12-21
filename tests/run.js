@@ -1,5 +1,6 @@
 // Self-checks. Run with: node tests/run.js
 // Each block prints PASS/FAIL lines and the process exits non-zero on failure.
+// T7-T10 need generated/sample data; they skip silently when the data is absent.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -102,10 +103,10 @@ check('T6 prism query height clipping', () => {
     'prism far to the east must miss');
 });
 
-// T7 glTF structural parsing on a generated tile
+// T7 glTF structural parsing on a generated tile (run `node bench/make_city.js data/city` first)
 check('T7 glb header and accessor bounds', () => {
   const dir = path.join(process.cwd(), 'data', 'city');
-  if (!fs.existsSync(dir)) return;
+  if (!fs.existsSync(path.join(dir, 'tileset.json'))) return;
   const file = fs.readdirSync(path.join(dir, 'tiles'))[0];
   const buf = fs.readFileSync(path.join(dir, 'tiles', file));
   const header = parseContentHeader(buf);
@@ -120,7 +121,7 @@ check('T7 glb header and accessor bounds', () => {
 // T8 end-to-end: stage 3 must be a subset of stage 2, and stage 2 of stage 1
 await checkAsync('T8 staged results are nested and recall is complete', async () => {
   const dir = path.join(process.cwd(), 'data', 'city');
-  if (!fs.existsSync(dir)) return;
+  if (!fs.existsSync(path.join(dir, 'tileset.json'))) return;
   const tileset = JSON.parse(fs.readFileSync(path.join(dir, 'tileset.json'), 'utf8'));
   const root = buildTileset(tileset).root;
   const q = SphereQuery.fromGeodetic(103.79, 36.06, 20, 150);
@@ -139,7 +140,7 @@ await checkAsync('T8 staged results are nested and recall is complete', async ()
 // T9 memory provider parity with the local provider
 await checkAsync('T9 providers agree', async () => {
   const dir = path.join(process.cwd(), 'data', 'city');
-  if (!fs.existsSync(dir)) return;
+  if (!fs.existsSync(path.join(dir, 'tileset.json'))) return;
   const tileset = JSON.parse(fs.readFileSync(path.join(dir, 'tileset.json'), 'utf8'));
   const { root } = buildTileset(tileset);
   const files = new Map();
@@ -155,7 +156,7 @@ await checkAsync('T9 providers agree', async () => {
 // T10 real CesiumGS sample tileset (b3dm path, transform composition)
 await checkAsync('T10 CesiumGS TilesetWithDiscreteLOD (b3dm) parses and answers queries', async () => {
   const dir = path.join(process.cwd(), 'data', 'cesium_dragon');
-  if (!fs.existsSync(dir)) return;
+  if (!fs.existsSync(path.join(dir, 'dragon_low.b3dm'))) return;
   const tileset = JSON.parse(fs.readFileSync(path.join(dir, 'tileset.json'), 'utf8'));
   const { root, tileCount } = buildTileset(tileset);
   assert.equal(tileCount, 3);
